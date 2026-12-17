@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concentration & Health Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f172a;
+      --accent-soft: #e2e8f0;
+      --ok: #16a34a;
+      --warn: #ca8a04;
+      --danger: #dc2626;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "IBM Plex Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: inline-flex;
+      padding: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px 16px 48px;
+      }
+      .card {
+        padding: 18px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .tabs {
+        display: flex;
+        width: 100%;
+      }
+      .tab-btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select,
+    input[type="number"],
+    input[type="file"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--ink);
+    }
+
+    input[type="file"] {
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      margin-top: 16px;
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      margin-top: 10px;
+      width: auto;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter-wrap {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .meter-track {
+      height: 8px;
+      width: 100%;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .meter-caption {
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .note strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .other-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+
+    .preview {
+      margin-top: 12px;
+      max-height: 220px;
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      object-fit: contain;
+      background: var(--surface-subtle);
+    }
+
+    .ai-output {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 0.88rem;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="eyebrow">Solution Concentration & Health Reference</div>
+      <h1>ความเข้มข้นและปริมาณสารในเครื่องดื่ม</h1>
+      <p class="lead">ไม่เก็บข้อมูลผู้ใช้ • ใช้เพื่อการเรียนรู้และตรวจสอบตามหลักฐานทางวิทยาศาสตร์และสุขภาพ</p>
+    </header>
+
+    <nav class="tabs" aria-label="โหมดการใช้งาน">
+      <button type="button" class="tab-btn active" data-tab="db">
+        ฐานข้อมูลเครื่องดื่ม
+      </button>
+      <button type="button" class="tab-btn" data-tab="ai">
+        สแกนฉลากด้วย AI <span class="pill">Beta</span>
+      </button>
+    </nav>
+
+    <!-- แท็บ 1: ฐานข้อมูลเครื่องดื่ม -->
+    <section id="tab-db" class="card">
+      <div class="grid">
+        <div>
+          <label for="drinkSelect">เลือกเครื่องดื่ม</label>
+          <select id="drinkSelect"></select>
+        </div>
+        <div id="packTypeGroup">
+          <label for="packType">รูปแบบบรรจุภัณฑ์</label>
+          <select id="packType">
+            <option value="ขวด">ขวด</option>
+            <option value="กระป๋อง">กระป๋อง</option>
+            <option value="กล่อง">กล่อง</option>
+            <option value="แก้ว">แก้ว</option>
+          </select>
+        </div>
+        <div id="packCountGroup">
+          <label for="packCount">จำนวน (ขวด / กระป๋อง / กล่อง / แก้ว)</label>
+          <input type="number" id="packCount" min="0" step="0.5" value="1" />
+        </div>
+        <div id="totalVolumeGroup">
+          <label for="totalVolumeMl">ปริมาตรรวมที่บริโภค (mL)</label>
+          <input type="number" id="totalVolumeMl" min="0" step="1" />
+        </div>
+      </div>
+
+      <!-- กล่องเมื่อเลือก "อื่นๆ" -->
+      <div id="otherNotice" class="other-box hidden">
+        <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 4px;">
+          อื่นๆ — หากมีเครื่องดื่มนอกเหนือจากรายการ โปรดใช้โหมด AI
+        </div>
+        <div style="font-size: 0.85rem; color: var(--muted);">
+          รายการเครื่องดื่มในฐานข้อมูลครอบคลุมเฉพาะ 11 ชนิดที่กำหนดไว้ หากต้องการวิเคราะห์เครื่องดื่มอื่น กรุณาสลับไปที่แท็บ
+          <strong>สแกนฉลากด้วย AI (Beta)</strong> เพื่ออัปโหลดรูปฉลากและคำนวณเบื้องต้น
+        </div>
+        <button type="button" class="btn btn-secondary" id="goToAiBtn">
+          สลับไปโหมด AI (Beta)
+        </button>
+      </div>
+
+      <!-- ส่วนแสดงผลการคำนวณของเครื่องดื่มในรายการ -->
+      <div id="calcSection">
+        <div class="stats" id="dbStats"></div>
+
+        <div class="meter-wrap">
+          <div class="meter-caption" id="limitText"></div>
+          <div class="meter-track">
+            <div class="meter-fill" id="limitBar"></div>
+          </div>
+        </div>
+
+        <div class="note" id="dbHealthNote"></div>
+      </div>
+    </section>
+
+    <!-- แท็บ 2: สแกนฉลากด้วย AI (Beta) -->
+    <section id="tab-ai" class="card hidden">
+      <div style="font-weight: 600; font-size: 1rem; margin-bottom: 4px;">
+        สแกนฉลากด้วย Groq AI <span class="pill">ฟีเจอร์ทดลอง Beta</span>
+      </div>
+      <p class="lead" style="margin-bottom: 16px;">
+        เหมาะสำหรับเครื่องดื่มนอกเหนือจากรายการหรือฉลากที่ต้องการให้ AI ช่วยอ่านค่าและคำนวณเบื้องต้น (ไม่จัดเก็บภาพหรือข้อมูลผู้ใช้)
+      </p>
+
+      <div>
+        <label for="labelImage">รูปภาพฉลากผลิตภัณฑ์</label>
+        <input type="file" id="labelImage" accept="image/*" />
+        <img id="imgPreview" class="preview hidden" alt="ตัวอย่างฉลากที่เลือก" />
+      </div>
+
+      <div class="grid" style="margin-top: 14px;">
+        <div>
+          <label for="aiPackType">รูปแบบบรรจุภัณฑ์</label>
+          <select id="aiPackType">
+            <option value="ขวด">ขวด</option>
+            <option value="กระป๋อง">กระป๋อง</option>
+            <option value="กล่อง">กล่อง</option>
+            <option value="แก้ว">แก้ว</option>
+          </select>
+        </div>
+        <div>
+          <label for="aiCount">จำนวนที่บริโภค</label>
+          <input type="number" id="aiCount" min="0.5" step="0.5" value="1" />
+        </div>
+      </div>
+
+      <button type="button" class="btn" id="analyzeBtn">วิเคราะห์ฉลากด้วย AI</button>
+
+      <div id="aiResult" class="ai-output">ยังไม่มีผลการวิเคราะห์ — เลือกรูปฉลากแล้วกดปุ่มด้านบน</div>
+
+      <div class="note">
+        <strong>ข้อจำกัดของโหมดทดลอง (Beta):</strong> ผลลัพธ์จาก AI อาจอ่านตัวเลขหรือหน่วยบนฉลากคลาดเคลื่อนได้
+        ควรตรวจสอบกับฉลากจริงและเกณฑ์จากหน่วยงานสาธารณสุขทุกครั้ง และใช้เพื่อการเรียนรู้เท่านั้น ไม่ใช่การวินิจฉัยสุขภาพรายบุคคล
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // รายการเครื่องดื่ม 11 ชนิด + ตัวเลือก "อื่นๆ"
+    // ปรับตัวเลขให้ตรงกับฉลากจริงและแหล่งอ้างอิงด้านสุขภาพที่เลือกใช้จริงได้เลยครับ
+    const DRINKS_DATA = [
+      {
+        id: "bubble-milk-tea",
+        name: "ชานมไข่มุก",
+        defaultPackType: "แก้ว",
+        unitVolumeMl: 400,
+        substanceName: "น้ำตาล",
+        substanceAmountMg: 36000,
+        dailyLimitMg: 24000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "การบริโภคน้ำตาลเกินเกณฑ์ในระยะยาวสัมพันธ์กับความเสี่ยงด้านน้ำหนักเกิน ฟันผุ และปัญหาเมตาบอลิซึม โดยน้ำตาลที่เติมเพิ่มไม่มีปริมาณขั้นต่ำที่จำเป็นต้องบริโภค"
+      },
+      {
+        id: "coffee",
+        name: "กาแฟ",
+        defaultPackType: "กระป๋อง",
+        unitVolumeMl: 180,
+        substanceName: "คาเฟอีน",
+        substanceAmountMg: 100,
+        dailyLimitMg: 400,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "การได้รับคาเฟอีนมากเกินเกณฑ์อาจสัมพันธ์กับอาการใจสั่น นอนไม่หลับ หรือกระสับกระส่าย ทั้งนี้คาเฟอีนไม่ใช่สารอาหารที่มีปริมาณขั้นต่ำที่จำเป็นต้องบริโภค"
+      },
+      {
+        id: "coke",
+        name: "โค้ก",
+        defaultPackType: "กระป๋อง",
+        unitVolumeMl: 325,
+        substanceName: "น้ำตาล",
+        substanceAmountMg: 35000,
+        dailyLimitMg: 24000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "เครื่องดื่มรสหวานที่มีน้ำตาลสูงเมื่อบริโภคเกินเกณฑ์เป็นประจำอาจเพิ่มความเสี่ยงด้านสุขภาพเมตาบอลิซึมและฟันผุ โดยน้ำตาลที่เติมเพิ่มไม่มีปริมาณขั้นต่ำที่จำเป็นต้องบริโภค"
+      },
+      {
+        id: "green-tea",
+        name: "ชาเขียว",
+        defaultPackType: "ขวด",
+        unitVolumeMl: 500,
+        substanceName: "น้ำตาล",
+        substanceAmountMg: 25000,
+        dailyLimitMg: 24000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "ชาเขียวพร้อมดื่มแต่ละสูตรมีความเข้มข้นของน้ำตาลและคาเฟอีนต่างกัน ควรตรวจสอบฉลากจริงก่อนบริโภคและเปรียบเทียบกับเกณฑ์ของกลุ่มประชากรนั้นๆ"
+      },
+      {
+        id: "pink-milk",
+        name: "นมชมพู",
+        defaultPackType: "แก้ว",
+        unitVolumeMl: 350,
+        substanceName: "น้ำตาล",
+        substanceAmountMg: 30000,
+        dailyLimitMg: 24000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "เครื่องดื่มปรุงแต่งรสหวานมักมีน้ำตาลเติมเพิ่มสูง ควรพิจารณาปริมาณรวมต่อวันร่วมกับอาหารและเครื่องดื่มอื่น"
+      },
+      {
+        id: "red-syrup-drink",
+        name: "น้ำแดง",
+        defaultPackType: "แก้ว",
+        unitVolumeMl: 350,
+        substanceName: "น้ำตาล",
+        substanceAmountMg: 32000,
+        dailyLimitMg: 24000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "การรับน้ำตาลปริมาณสูงจากเครื่องดื่มเป็นประจำอาจส่งผลต่อระดับน้ำตาลและพลังงานส่วนเกินต่อวัน ควรดูฉลากสูตรและขนาดแก้วจริงประกอบ"
+      },
+      {
+        id: "thai-tea",
+        name: "ชาไทย",
+        defaultPackType: "แก้ว",
+        unitVolumeMl: 400,
+        substanceName: "น้ำตาล",
+        substanceAmountMg: 34000,
+        dailyLimitMg: 24000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "ชาไทยสูตรปกติมักมีปริมาณน้ำตาลและไขมันจากนม/ครีมเทียมค่อนข้างสูง ควรอ้างอิงตัวเลขจากฉลากหรือสูตรจริงที่ศึกษา"
+      },
+      {
+        id: "chinese-tea",
+        name: "ชาจีน",
+        defaultPackType: "ขวด",
+        unitVolumeMl: 500,
+        substanceName: "คาเฟอีน",
+        substanceAmountMg: 60,
+        dailyLimitMg: 400,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "ชาจีนไม่หวานมีน้ำตาลต่ำ แต่ยังมีคาเฟอีนตามธรรมชาติของใบชา จึงควรพิจารณาปริมาณรวมต่อวันและข้อจำกัดเฉพาะช่วงวัยหรือภาวะสุขภาพ"
+      },
+      {
+        id: "milk",
+        name: "นม",
+        defaultPackType: "กล่อง",
+        unitVolumeMl: 200,
+        substanceName: "โซเดียม",
+        substanceAmountMg: 100,
+        dailyLimitMg: 2000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "ข้อมูลแสดงการคำนวณความเข้มข้นและสัดส่วนเทียบเกณฑ์อ้างอิงตามฉลากผลิตภัณฑ์ โดยอ้างอิงแหล่งข้อมูลทางโภชนาการและสุขภาพที่ตรวจสอบได้"
+      },
+      {
+        id: "soy-milk",
+        name: "น้ำเต้าหู้",
+        defaultPackType: "กล่อง",
+        unitVolumeMl: 250,
+        substanceName: "น้ำตาล",
+        substanceAmountMg: 12000,
+        dailyLimitMg: 24000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "ปริมาณน้ำตาลในน้ำเต้าหู้ขึ้นอยู่กับสูตร (สูตรหวานน้อย/สูตรดั้งเดิม/สูตรไม่เติมน้ำตาล) ควรตรวจสอบฉลากจริงก่อนคำนวณและเปรียบเทียบ"
+      },
+      {
+        id: "cocoa",
+        name: "โกโก้",
+        defaultPackType: "แก้ว",
+        unitVolumeMl: 350,
+        substanceName: "น้ำตาล",
+        substanceAmountMg: 28000,
+        dailyLimitMg: 24000,
+        limitType: "ปริมาณสูงสุดที่แนะนำให้จำกัดต่อวัน",
+        populationGroup: "กลุ่มประชากรตามแหล่งอ้างอิงที่ระบุ",
+        healthNotes: "เครื่องดื่มโกโก้มีส่วนประกอบของผงโกโก้และสารปรุงแต่งรสหวาน ควรเทียบปริมาณสารที่ได้รับกับเกณฑ์อ้างอิงของกลุ่มประชากรที่ศึกษา"
+      },
+      {
+        id: "other",
+        name: "อื่นๆ (นอกเหนือจากนี้โปรดใช้โหมด AI)",
+        isOther: true
+      }
+    ];
+
+    // สลับแท็บ
+    const tabButtons = document.querySelectorAll(".tab-btn[data-tab]");
+    const tabSections = {
+      db: document.getElementById("tab-db"),
+      ai: document.getElementById("tab-ai")
+    };
+
+    function switchTab(target) {
+      tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.tab === target));
+      Object.entries(tabSections).forEach(([key, sec]) => {
+        if (sec) sec.classList.toggle("hidden", key !== target);
+      });
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("goToAiBtn").addEventListener("click", () => switchTab("ai"));
+
+    // แท็บ 1: ฐานข้อมูลเครื่องดื่ม
+    const drinkSelect = document.getElementById("drinkSelect");
+    const packTypeGroup = document.getElementById("packTypeGroup");
+    const packCountGroup = document.getElementById("packCountGroup");
+    const totalVolumeGroup = document.getElementById("totalVolumeGroup");
+    const otherNotice = document.getElementById("otherNotice");
+    const calcSection = document.getElementById("calcSection");
+
+    const packTypeEl = document.getElementById("packType");
+    const packCountEl = document.getElementById("packCount");
+    const totalVolumeMlEl = document.getElementById("totalVolumeMl");
+    const dbStatsEl = document.getElementById("dbStats");
+    const limitBarEl = document.getElementById("limitBar");
+    const limitTextEl = document.getElementById("limitText");
+    const dbHealthNoteEl = document.getElementById("dbHealthNote");
+
+    DRINKS_DATA.forEach((d, idx) => {
+      const opt = document.createElement("option");
+      opt.value = d.id;
+      opt.textContent = d.name;
+      if (idx === 0) opt.selected = true;
+      drinkSelect.appendChild(opt);
+    });
+
+    function getSelectedDrink() {
+      return DRINKS_DATA.find((d) => d.id === drinkSelect.value) || DRINKS_DATA[0];
+    }
+
+    function toggleOtherMode(isOther) {
+      packTypeGroup.classList.toggle("hidden", isOther);
+      packCountGroup.classList.toggle("hidden", isOther);
+      totalVolumeGroup.classList.toggle("hidden", isOther);
+      calcSection.classList.toggle("hidden", isOther);
+      otherNotice.classList.toggle("hidden", !isOther);
+    }
+
+    function syncFromCount() {
+      const drink = getSelectedDrink();
+      if (drink.isOther) return;
+      const count = Math.max(0, Number(packCountEl.value) || 0);
+      totalVolumeMlEl.value = (count * drink.unitVolumeMl).toFixed(0);
+      renderDbCalculation();
+    }
+
+    function syncFromVolume() {
+      const drink = getSelectedDrink();
+      if (drink.isOther) return;
+      const vol = Math.max(0, Number(totalVolumeMlEl.value) || 0);
+      const count = drink.unitVolumeMl > 0 ? vol / drink.unitVolumeMl : 0;
+      packCountEl.value = Number(count.toFixed(2));
+      renderDbCalculation();
+    }
+
+    function renderDbCalculation() {
+      const drink = getSelectedDrink();
+      if (drink.isOther) {
+        toggleOtherMode(true);
+        return;
+      }
+      toggleOtherMode(false);
+
+      const count = Math.max(0, Number(packCountEl.value) || 0);
+      const volumeMl = Math.max(0, Number(totalVolumeMlEl.value) || 0);
+      const packType = packTypeEl.value;
+
+      const mgPer100Ml = drink.unitVolumeMl > 0
+        ? (drink.substanceAmountMg / drink.unitVolumeMl) * 100
+        : 0;
+      const percentWV = mgPer100Ml / 1000;
+
+      const ratioToUnit = drink.unitVolumeMl > 0 ? volumeMl / drink.unitVolumeMl : 0;
+      const totalSubstanceMg = drink.substanceAmountMg * ratioToUnit;
+      const totalSubstanceG = totalSubstanceMg / 1000;
+
+      const pctOfLimit = drink.dailyLimitMg > 0
+        ? (totalSubstanceMg / drink.dailyLimitMg) * 100
+        : 0;
+
+      dbStatsEl.innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">ความเข้มข้นของ${drink.substanceName}</div>
+          <div class="stat-val">${mgPer100Ml.toFixed(2)} mg/100 mL (${percentWV.toFixed(3)}% w/v)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">ปริมาตรบริโภครวม (${count} ${packType})</div>
+          <div class="stat-val">${volumeMl.toFixed(0)} mL</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">${drink.substanceName}ที่ได้รับรวม</div>
+          <div class="stat-val">${totalSubstanceMg.toFixed(1)} mg (${totalSubstanceG.toFixed(3)} g)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">สัดส่วนเทียบเกณฑ์ต่อวัน</div>
+          <div class="stat-val">${pctOfLimit.toFixed(1)}%</div>
+        </div>
+      `;
+
+      limitBarEl.style.width = `${Math.min(100, Math.max(0, pctOfLimit))}%`;
+      if (pctOfLimit <= 75) {
+        limitBarEl.style.background = "var(--ok)";
+      } else if (pctOfLimit <= 100) {
+        limitBarEl.style.background = "var(--warn)";
+      } else {
+        limitBarEl.style.background = "var(--danger)";
+      }
+
+      limitTextEl.innerHTML = `
+        ได้รับ <strong>${totalSubstanceMg.toFixed(1)} mg</strong> (${totalSubstanceG.toFixed(3)} g)
+        คิดเป็น <strong>${pctOfLimit.toFixed(1)}%</strong> ของเกณฑ์ (${drink.limitType}:
+        <strong>${drink.dailyLimitMg} mg</strong> [${(drink.dailyLimitMg / 1000).toFixed(2)} g]/วัน)
+        • กลุ่ม: <strong>${drink.populationGroup}</strong>
+      `;
+
+      dbHealthNoteEl.innerHTML = `
+        <strong>ข้อมูลด้านสุขภาพและข้อจำกัด (${drink.name}):</strong> ${drink.healthNotes}<br/>
+        <span>หมายเหตุ: ใช้เพื่อการเรียนรู้และตรวจสอบตามแหล่งอ้างอิง ไม่ใช่การวินิจฉัยสุขภาพรายบุคคล</span>
+      `;
+    }
+
+    drinkSelect.addEventListener("change", () => {
+      const drink = getSelectedDrink();
+      if (drink.isOther) {
+        toggleOtherMode(true);
+        return;
+      }
+      packTypeEl.value = drink.defaultPackType;
+      syncFromCount();
+    });
+    packTypeEl.addEventListener("change", renderDbCalculation);
+    packCountEl.addEventListener("input", syncFromCount);
+    totalVolumeMlEl.addEventListener("input", syncFromVolume);
+
+    packTypeEl.value = getSelectedDrink().defaultPackType;
+    syncFromCount();
+
+    // แท็บ 2: พรีวิวรูปและเรียก API (Beta)
+    const labelImageEl = document.getElementById("labelImage");
+    const imgPreviewEl = document.getElementById("imgPreview");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const aiResultEl = document.getElementById("aiResult");
+    let imageBase64DataUrl = null;
+
+    labelImageEl.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        imageBase64DataUrl = reader.result;
+        imgPreviewEl.src = imageBase64DataUrl;
+        imgPreviewEl.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!imageBase64DataUrl) {
+        aiResultEl.textContent = "กรุณาเลือกรูปภาพฉลากก่อนครับ";
+        return;
+      }
+
+      const aiPackType = document.getElementById("aiPackType").value;
+      const aiCount = Math.max(0.5, Number(document.getElementById("aiCount").value) || 1);
+
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "กำลังวิเคราะห์...";
+      aiResultEl.textContent = "กำลังส่งภาพไปวิเคราะห์...";
+
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageDataUrl: imageBase64DataUrl,
+            packType: aiPackType,
+            count: aiCount
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "เรียกใช้งานไม่สำเร็จ");
+        }
+        aiResultEl.textContent = data.result || "ไม่ได้รับข้อความตอบกลับ";
+      } catch (err) {
+        aiResultEl.textContent =
+          `ยังเรียกใช้งานฝั่งเซิร์ฟเวอร์ไม่ได้ (${err.message}) — ` +
+          `หากรันบนโฮสต์ที่รองรับ /api/analyze ให้ตรวจสอบการตั้งค่า API บนเซิร์ฟเวอร์ครับ`;
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "วิเคราะห์ฉลากด้วย AI";
+      }
+    });
+  </script>
+</body>
+</html>
